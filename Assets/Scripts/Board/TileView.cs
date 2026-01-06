@@ -1,0 +1,150 @@
+using UnityEngine;
+
+/// <summary>
+/// 方块视图组件
+/// 负责方块的显示、动画、点击交互
+/// </summary>
+public class TileView : MonoBehaviour
+{
+    [Header("组件引用")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private SpriteRenderer iconRenderer;
+    [SerializeField] private GameObject selectionHighlight;
+    
+    [Header("默认显示")]
+    [SerializeField] private Sprite defaultSprite;  // 拖入Unity自带的白色方块
+    
+    [Header("动画配置")]
+    [SerializeField] private float selectScale = 1.1f;
+    [SerializeField] private float hoverScale = 1.05f;
+    
+    // 数据
+    private Tile _tile;
+    private BoardManager _boardManager;
+    private Vector3 _originalScale;
+    private bool _isSelected;
+    private bool _isEmpty;
+    
+    /// <summary>
+    /// 初始化方块视图
+    /// </summary>
+    public void Initialize(Tile tile, BoardManager boardManager)
+    {
+        _tile = tile;
+        _boardManager = boardManager;
+        _originalScale = transform.localScale;
+        _isEmpty = false;
+        _isSelected = false;
+        
+        // 设置显示
+        UpdateVisual();
+        
+        if (selectionHighlight != null)
+            selectionHighlight.SetActive(false);
+    }
+    
+    /// <summary>
+    /// 更新视觉显示
+    /// </summary>
+    private void UpdateVisual()
+    {
+        if (_tile == null || _tile.TileType == null) return;
+        
+        var tileType = _tile.TileType;
+        
+        // 设置背景
+        if (spriteRenderer != null)
+        {
+            // 确保有sprite显示
+            if (spriteRenderer.sprite == null && defaultSprite != null)
+                spriteRenderer.sprite = defaultSprite;
+            
+            spriteRenderer.color = tileType.color;
+        }
+        
+        // 设置图标
+        if (iconRenderer != null)
+        {
+            if (tileType.icon != null)
+            {
+                iconRenderer.sprite = tileType.icon;
+                iconRenderer.enabled = true;
+            }
+            else
+            {
+                iconRenderer.enabled = false;
+            }
+        }
+    }
+    
+    /// <summary>
+    /// 设置选中状态
+    /// </summary>
+    public void SetSelected(bool selected)
+    {
+        _isSelected = selected;
+        
+        if (selectionHighlight != null)
+            selectionHighlight.SetActive(selected);
+        
+        // 缩放动画
+        transform.localScale = selected ? _originalScale * selectScale : _originalScale;
+    }
+    
+    /// <summary>
+    /// 设置为空（已消除）
+    /// </summary>
+    public void SetEmpty()
+    {
+        _isEmpty = true;
+        
+        // 简单的消失效果，实际项目中可以用动画或Tween
+        gameObject.SetActive(false);
+        
+        // TODO: 可以在这里播放消除动画
+        // 动画结束后再SetActive(false)
+    }
+    
+    /// <summary>
+    /// 播放消除动画
+    /// </summary>
+    public void PlayMatchAnimation(System.Action onComplete = null)
+    {
+        // TODO: 实现消除动画
+        // 可以用DOTween: transform.DOScale(0, 0.3f).OnComplete(() => { ... });
+        
+        // 临时实现：直接隐藏
+        SetEmpty();
+        onComplete?.Invoke();
+    }
+    
+    #region 鼠标交互
+    
+    private void OnMouseDown()
+    {
+        if (_isEmpty) return;
+        _boardManager?.OnTileClicked(_tile.Position);
+    }
+    
+    private void OnMouseEnter()
+    {
+        if (_isEmpty || _isSelected) return;
+        transform.localScale = _originalScale * hoverScale;
+    }
+    
+    private void OnMouseExit()
+    {
+        if (_isEmpty) return;
+        transform.localScale = _isSelected ? _originalScale * selectScale : _originalScale;
+    }
+    
+    #endregion
+    
+    #region 公开属性
+    
+    public Tile Tile => _tile;
+    public bool IsEmpty => _isEmpty;
+    
+    #endregion
+}
+
