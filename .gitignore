@@ -21,6 +21,9 @@
 
 # Visual Studio cache directory
 .vs/
+.vscode/
+.cursor/
+.cursorignore
 
 # Gradle cache directory
 .gradle/
