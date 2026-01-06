@@ -21,9 +21,6 @@
 
 # Visual Studio cache directory
 .vs/
-.vscode/
-.cursor/
-.cursorignore
 
 # Gradle cache directory
 .gradle/
@@ -61,3 +58,6 @@ sysinfo.txt
 # Crashlytics generated file
 crashlytics-build.properties
 
+.cursor
+.vscode
+.cursorignore
