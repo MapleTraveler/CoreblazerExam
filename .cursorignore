@@ -1,0 +1,27 @@
+# Unity 自动生成
+Library/
+Temp/
+Obj/
+Logs/
+
+# 构建产物
+Build/
+Builds/
+
+# 缓存 / 派生资源
+UserSettings/
+
+# 大型资源或三方
+Assets/Audio/
+Assets/AVProVideo/
+Assets/Plugins/
+
+# 编辑器生成
+Assets/HybridCLRGenerate/
+
+# Odin / 数据导出
+Assets/LogicFlows_Source/
+
+# IDE
+.vscode/
+.idea/
