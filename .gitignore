@@ -60,4 +60,5 @@ crashlytics-build.properties
 
 .cursor
 .vscode
+.idea
 .cursorignore
