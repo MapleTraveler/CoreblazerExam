@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea82fef03e9ec7e4899924e33d5263a8, type: 3}
   m_Name: AttackTile
   m_EditorClassIdentifier: 
-  tileName: 
-  icon: {fileID: 0}
-  color: {r: 1, g: 0, b: 0, a: 1}
+  tileName: AttackTIle
+  icon: {fileID: 21300000, guid: 0d2466215334a764c823e7509c27fe11, type: 3}
+  useSolidColor: 0
+  backgroundColor: {r: 1, g: 0.21188352, b: 0.17924517, a: 1}
+  backgroundSprite: {fileID: 8765537419544521102, guid: ce96d0a30decb0e468a394e8bda1429f, type: 3}
   effectType: 0
   baseValue: 7
   matchSound: {fileID: 0}

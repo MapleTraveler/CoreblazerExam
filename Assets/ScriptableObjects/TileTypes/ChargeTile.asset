@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea82fef03e9ec7e4899924e33d5263a8, type: 3}
   m_Name: ChargeTile
   m_EditorClassIdentifier: 
-  tileName: 
-  icon: {fileID: 0}
-  color: {r: 0.27358478, g: 0.50522727, b: 1, a: 1}
+  tileName: ChargeTile
+  icon: {fileID: 21300000, guid: 0de5dd36b497ed848be7c5be6a14eaf4, type: 3}
+  useSolidColor: 0
+  backgroundColor: {r: 1, g: 0.9221396, b: 0.11006278, a: 1}
+  backgroundSprite: {fileID: 8765537419544521102, guid: ce96d0a30decb0e468a394e8bda1429f, type: 3}
   effectType: 2
   baseValue: 150
   matchSound: {fileID: 0}

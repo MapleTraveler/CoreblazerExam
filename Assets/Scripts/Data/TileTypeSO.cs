@@ -10,7 +10,14 @@ public class TileTypeSO : ScriptableObject
     [Header("基础信息")]
     public string tileName;
     public Sprite icon;
-    public Color color = Color.white;
+    
+    [Header("背景配置")]
+    [Tooltip("是否使用纯色填充背景")]
+    public bool useSolidColor = true;
+    [Tooltip("纯色模式下的背景颜色")]
+    public Color backgroundColor = Color.white;
+    [Tooltip("使用背景Sprite模式下的背景图片")]
+    public Sprite backgroundSprite;
     
     [Header("出招效果")]
     public TileEffectType effectType;

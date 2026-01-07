@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea82fef03e9ec7e4899924e33d5263a8, type: 3}
   m_Name: ShiledTile
   m_EditorClassIdentifier: 
-  tileName: 
-  icon: {fileID: 0}
-  color: {r: 1, g: 0.75548846, b: 0.047169685, a: 1}
+  tileName: ShiledTile
+  icon: {fileID: 21300000, guid: c0ba0b14b1d033c41a9f47d4b5300273, type: 3}
+  useSolidColor: 0
+  backgroundColor: {r: 0.15408784, g: 0.22424506, b: 1, a: 1}
+  backgroundSprite: {fileID: 8765537419544521102, guid: ce96d0a30decb0e468a394e8bda1429f, type: 3}
   effectType: 1
   baseValue: 5
   matchSound: {fileID: 0}
