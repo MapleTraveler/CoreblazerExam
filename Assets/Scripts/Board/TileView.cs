@@ -7,12 +7,10 @@ using UnityEngine;
 public class TileView : MonoBehaviour
 {
     [Header("组件引用")]
-    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private SpriteRenderer backgroundRenderer;
     [SerializeField] private SpriteRenderer iconRenderer;
     [SerializeField] private GameObject selectionHighlight;
     
-    [Header("默认显示")]
-    [SerializeField] private Sprite defaultSprite;  // 拖入Unity自带的白色方块
     
     [Header("动画配置")]
     [SerializeField] private float selectScale = 1.1f;
@@ -52,28 +50,34 @@ public class TileView : MonoBehaviour
         
         var tileType = _tile.TileType;
         
-        // 设置背景
-        if (spriteRenderer != null)
+        // backgroundRenderer 显示背景填充（底图）
+        if (backgroundRenderer != null)
         {
-            // 确保有sprite显示
-            if (spriteRenderer.sprite == null && defaultSprite != null)
-                spriteRenderer.sprite = defaultSprite;
-            
-            spriteRenderer.color = tileType.color;
-        }
-        
-        // 设置图标
-        if (iconRenderer != null)
-        {
-            if (tileType.icon != null)
+            if (tileType.useSolidColor || tileType.backgroundSprite == null)
             {
-                iconRenderer.sprite = tileType.icon;
-                iconRenderer.enabled = true;
+                // 纯色模式：需要确保有sprite才能显示颜色
+                backgroundRenderer.color = tileType.backgroundColor;
             }
             else
             {
-                iconRenderer.enabled = false;
+                // 背景Sprite模式：使用配置的sprite
+                backgroundRenderer.sprite = tileType.backgroundSprite;
+                backgroundRenderer.color = Color.white; // 使用原始颜色
             }
+            
+            backgroundRenderer.enabled = true;
+        }
+        
+        // iconRenderer 显示图标（顶图）
+        if (iconRenderer == null) return;
+        if (tileType.icon != null)
+        {
+            iconRenderer.sprite = tileType.icon;
+            iconRenderer.enabled = true;
+        }
+        else
+        {
+            iconRenderer.enabled = false;
         }
     }
     
