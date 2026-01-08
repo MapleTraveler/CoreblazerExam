@@ -43,6 +43,8 @@ public class BattleManager : MonoBehaviour
     [Header("UI 组件")]
     [Tooltip("出招栏 UI")]
     [SerializeField] private MoveSlotUI moveSlotUI;
+    [Tooltip("战斗 UI 总控")]
+    [SerializeField] private BattleUIManager battleUIManager;
     
     // 子系统（运行时创建或引用）
     private MoveRecorder _moveRecorder;
@@ -76,12 +78,15 @@ public class BattleManager : MonoBehaviour
     /// </summary>
     public void StartBattle()
     {
+        Debug.Log("[BattleManager] StartBattle 被调用");
+        
         if (_battleFlowCoroutine != null)
         {
             StopCoroutine(_battleFlowCoroutine);
         }
         
         _battleFlowCoroutine = StartCoroutine(BattleFlow());
+        Debug.Log("[BattleManager] BattleFlow 协程已启动");
     }
     
     #endregion
@@ -90,24 +95,38 @@ public class BattleManager : MonoBehaviour
     
     private IEnumerator BattleFlow()
     {
+        Debug.Log("[BattleFlow] 协程开始执行");
+        
         // === 初始化 ===
         yield return EnterState(BattleState.Initialize);
+        Debug.Log("[BattleFlow] 开始 InitializeBattle...");
         InitializeBattle();
+        Debug.Log("[BattleFlow] InitializeBattle 完成");
         
         // === 出场动画 ===
         if (battleAnimManager != null)
         {
+            Debug.Log("[BattleFlow] 播放出场动画...");
             yield return battleAnimManager.PlayStartAnimations();
+            Debug.Log("[BattleFlow] 出场动画完成");
         }
+        else
+        {
+            Debug.Log("[BattleFlow] battleAnimManager 为空，跳过出场动画");
+        }
+        
+        Debug.Log("[BattleFlow] 进入战斗循环");
         
         // === 战斗循环 ===
         while (CurrentState != BattleState.End)
         {
             CurrentTurn++;
+            Debug.Log($"[BattleFlow] === 回合 {CurrentTurn} 开始 ===");
             OnTurnStart?.Invoke(CurrentTurn);
             
             // 玩家回合
             yield return EnterState(BattleState.PlayerTurn);
+            Debug.Log("[BattleFlow] 等待玩家结束回合...");
             yield return WaitForPlayerTurnEnd();
             
             // 结算玩家出招
@@ -219,6 +238,12 @@ public class BattleManager : MonoBehaviour
         // 初始化棋盘
         if (boardManager != null)
         {
+            // 先取消旧的订阅（防止重复订阅）
+            boardManager.OnTilesMatched -= HandleTileMatched;
+            boardManager.OnBoardCleared -= HandleBoardCleared;
+            
+            // 设置角色配置（使用角色的 Tile 权重池）
+            boardManager.SetCharacterConfig(playerConfig);
             boardManager.Initialize();
             
             // 监听棋盘消除事件
@@ -239,6 +264,13 @@ public class BattleManager : MonoBehaviour
         if (battleAnimManager != null)
         {
             battleAnimManager.Initialize(playerConfig, defaultEnemy);
+        }
+        
+        // 初始化战斗 UI
+        if (battleUIManager != null)
+        {
+            battleUIManager.Initialize(this, playerConfig, defaultEnemy);
+            battleUIManager.BindCombatants(_playerState, _enemy);
         }
         
         CurrentTurn = 0;

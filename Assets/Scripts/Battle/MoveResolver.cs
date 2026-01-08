@@ -35,29 +35,31 @@ public class MoveResolver
                 // 攻击：造成伤害
                 int baseDamage = tileType.baseValue;
                 
-                // 应用蓄力加成
+                // 应用蓄力加成（本回合所有攻击都享受加成）
                 int chargeBonus = player.GetChargeBonus();
                 if (chargeBonus > 0)
                 {
                     baseDamage = Mathf.RoundToInt(baseDamage * (1f + chargeBonus / 100f));
-                    player.ConsumeChargeBonus(); // 使用后清零
+                    // 不再消耗，回合结束时统一清零
                 }
                 
                 enemy.TakeDamage(baseDamage);
                 result.damageDealt = baseDamage;
-                result.description = $"造成 {baseDamage} 点伤害";
+                result.description = chargeBonus > 0 
+                    ? $"造成 {baseDamage} 点伤害 (蓄力+{chargeBonus}%)"
+                    : $"造成 {baseDamage} 点伤害";
                 break;
                 
             case TileEffectType.Defense:
-                // 防御：设置本回合防御值
-                player.SetDefense(tileType.baseValue);
+                // 防御：获得护盾（可叠加）
+                player.AddShield(tileType.baseValue);
                 result.defenseValue = tileType.baseValue;
-                result.description = $"获得 {tileType.baseValue} 点防御";
+                result.description = $"获得 {tileType.baseValue} 点护盾";
                 break;
                 
             case TileEffectType.Charge:
-                // 蓄力：下回合攻击加成
-                player.SetChargeBonus(tileType.baseValue);
+                // 蓄力：下回合攻击加成（可叠加）
+                player.AddChargeBonus(tileType.baseValue);
                 result.chargeBonus = tileType.baseValue;
                 result.description = $"下回合攻击 +{tileType.baseValue}%";
                 break;

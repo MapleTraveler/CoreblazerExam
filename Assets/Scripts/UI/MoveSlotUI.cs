@@ -34,6 +34,13 @@ namespace UI
         /// </summary>
         public void Initialize(MoveRecorder moveRecorder)
         {
+            // 先取消旧的订阅（防止重复订阅）
+            if (_moveRecorder != null)
+            {
+                _moveRecorder.OnMoveRecorded -= HandleMoveRecorded;
+                _moveRecorder.OnMovesCleared -= HandleMovesCleared;
+            }
+            
             _moveRecorder = moveRecorder;
             
             if (_moveRecorder != null)

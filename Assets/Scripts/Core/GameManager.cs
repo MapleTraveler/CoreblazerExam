@@ -44,9 +44,8 @@ namespace Core
                 battleManager.OnBattleEnd += HandleBattleEnd;
             }
         
-            // 默认进入Title
-            // ChangeState(GameState.Title);
-            ChangeState(GameState.Battle);
+            // 默认进入 Title
+            ChangeState(GameState.Title);
         }
     
         public void ChangeState(GameState newState)
@@ -92,8 +91,17 @@ namespace Core
                     break;
                 case GameState.Battle:
                     SetLayerActive(battleLayer, true);
+                    Debug.Log("[GameManager] 进入 Battle 状态，准备调用 StartBattle...");
                     // 战斗状态，遮罩由 BattleManager 内部控制
-                    battleManager?.StartBattle();
+                    if (battleManager != null)
+                    {
+                        Debug.Log("[GameManager] battleManager 不为空，调用 StartBattle");
+                        battleManager.StartBattle();
+                    }
+                    else
+                    {
+                        Debug.LogError("[GameManager] battleManager 为空！");
+                    }
                     break;
                 case GameState.Win:
                     SetLayerActive(resultLayer, true);
@@ -142,7 +150,17 @@ namespace Core
         /// <summary>
         /// 重新开始战斗
         /// </summary>
-        public void RestartBattle() => ChangeState(GameState.Battle);
+        public void RestartBattle()
+        {
+            // 强制退出当前状态并重新进入 Battle
+            var oldState = CurrentState;
+            CurrentState = GameState.None; // 先置为 None，避免 ChangeState 拦截
+            ExitState(oldState);
+            
+            CurrentState = GameState.Battle;
+            EnterState(GameState.Battle);
+            OnStateChanged?.Invoke(oldState, GameState.Battle);
+        }
     
         #endregion
     

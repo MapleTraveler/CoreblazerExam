@@ -13,6 +13,9 @@ public class BoardManager : MonoBehaviour
     [SerializeField] private Vector2Int boardSize = new Vector2Int(8, 6);
     [SerializeField] private TileTypeSO[] tileTypes;
     
+    // 运行时使用的 Tile 池（支持权重）
+    private CharacterConfigSO _characterConfig;
+    
     [Header("显示配置")]
     [SerializeField] private TileView tilePrefab;
     [SerializeField] private Transform tilesContainer;
@@ -28,6 +31,11 @@ public class BoardManager : MonoBehaviour
     
     // 统计
     public int RemainingTiles { get; private set; }
+    
+    // 公开配置（供 LineEffectManager 等读取）
+    public Vector2Int BoardSize => boardSize;
+    public float TileSpacing => tileSpacing;
+    public Vector2 BoardOffset => boardOffset;
     
     #region 事件
     
@@ -65,6 +73,15 @@ public class BoardManager : MonoBehaviour
     #endregion
     
     #region 公开方法
+    
+    /// <summary>
+    /// 设置角色配置（使用角色的 Tile 池生成棋盘）
+    /// </summary>
+    /// <param name="config">角色配置，null 则使用 Inspector 中的 tileTypes</param>
+    public void SetCharacterConfig(CharacterConfigSO config)
+    {
+        _characterConfig = config;
+    }
     
     /// <summary>
     /// 初始化棋盘
@@ -221,8 +238,15 @@ public class BoardManager : MonoBehaviour
         
         for (int i = 0; i < pairsCount; i++)
         {
-            // 随机选择一种方块类型，添加一对
-            var tileType = tileTypes[UnityEngine.Random.Range(0, tileTypes.Length)];
+            // 使用权重随机选择方块类型
+            var tileType = GetRandomTileType();
+            if (tileType == null)
+            {
+                Debug.LogError("无法获取 TileType，请检查配置！");
+                return;
+            }
+            
+            // 添加一对
             tileList.Add(tileType);
             tileList.Add(tileType);
         }
@@ -242,6 +266,26 @@ public class BoardManager : MonoBehaviour
         }
         
         RemainingTiles = totalTiles;
+    }
+    
+    /// <summary>
+    /// 获取随机 TileType（优先使用角色配置的权重池）
+    /// </summary>
+    private TileTypeSO GetRandomTileType()
+    {
+        // 优先使用角色配置的权重池
+        if (_characterConfig != null && _characterConfig.tilePool != null && _characterConfig.tilePool.Count > 0)
+        {
+            return _characterConfig.GetRandomTileType();
+        }
+        
+        // 回退到 Inspector 配置的等概率池
+        if (tileTypes != null && tileTypes.Length > 0)
+        {
+            return tileTypes[UnityEngine.Random.Range(0, tileTypes.Length)];
+        }
+        
+        return null;
     }
     
     /// <summary>

@@ -25,7 +25,7 @@ namespace Data
     
         [Header("出招效果")]
         public TileEffectType effectType;
-        [Tooltip("基础数值：攻击=伤害值，防御=减伤百分比，蓄力=下回合加成百分比")]
+        [Tooltip("基础数值：攻击=伤害值，防御=防御值，蓄力=下回合加成百分比")]
         public int baseValue;
     
         [Header("招式动画")]

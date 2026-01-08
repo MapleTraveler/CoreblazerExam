@@ -13,12 +13,14 @@ public class PlayerState
     public bool IsDead => CurrentHP <= 0;
     public float HealthPercent => MaxHP > 0 ? (float)CurrentHP / MaxHP : 0f;
     
-    // 状态效果（后续可扩展）
-    private int _defenseValue = 0; // 本回合防御值（减伤）
-    private int _chargeBonus = 0;  // 下回合攻击加成
+    // 状态效果
+    private int _shield = 0;              // 当前护盾值（消耗性）
+    private int _chargeBonus = 0;         // 当前生效的攻击加成
+    private int _pendingChargeBonus = 0;  // 待激活的攻击加成（下回合生效）
     
     // 事件
     public event Action<int, int> OnHPChanged; // current, max
+    public event Action<int> OnShieldChanged;  // current shield
     public event Action OnDeath;
     
     public PlayerState(int maxHP)
@@ -28,17 +30,36 @@ public class PlayerState
     }
     
     /// <summary>
-    /// 受到伤害
+    /// 受到伤害（护盾优先吸收）
     /// </summary>
     public void TakeDamage(int damage)
     {
         if (IsDead) return;
         
-        // 应用防御减伤
-        int actualDamage = Mathf.Max(0, damage - _defenseValue);
-        CurrentHP = Mathf.Max(0, CurrentHP - actualDamage);
+        int remainingDamage = damage;
         
-        OnHPChanged?.Invoke(CurrentHP, MaxHP);
+        // 护盾吸收伤害
+        if (_shield > 0)
+        {
+            if (_shield >= remainingDamage)
+            {
+                _shield -= remainingDamage;
+                remainingDamage = 0;
+            }
+            else
+            {
+                remainingDamage -= _shield;
+                _shield = 0;
+            }
+            OnShieldChanged?.Invoke(_shield);
+        }
+        
+        // 剩余伤害扣血
+        if (remainingDamage > 0)
+        {
+            CurrentHP = Mathf.Max(0, CurrentHP - remainingDamage);
+            OnHPChanged?.Invoke(CurrentHP, MaxHP);
+        }
         
         if (IsDead)
         {
@@ -58,23 +79,29 @@ public class PlayerState
     }
     
     /// <summary>
-    /// 设置本回合防御值（来自防御方块）
+    /// 添加护盾（可叠加）
     /// </summary>
-    public void SetDefense(int value)
+    public void AddShield(int value)
     {
-        _defenseValue = value;
+        _shield += value;
+        OnShieldChanged?.Invoke(_shield);
     }
     
     /// <summary>
-    /// 设置下回合攻击加成（来自蓄力方块）
+    /// 获取当前护盾值
     /// </summary>
-    public void SetChargeBonus(int bonus)
+    public int GetShield() => _shield;
+    
+    /// <summary>
+    /// 设置蓄力加成（下回合生效，可叠加）
+    /// </summary>
+    public void AddChargeBonus(int bonus)
     {
-        _chargeBonus = bonus;
+        _pendingChargeBonus += bonus;  // 叠加到待激活
     }
     
     /// <summary>
-    /// 获取下回合攻击加成（用于结算时）
+    /// 获取当前攻击加成
     /// </summary>
     public int GetChargeBonus()
     {
@@ -82,20 +109,18 @@ public class PlayerState
     }
     
     /// <summary>
-    /// 回合结束清理（防御值清零，蓄力加成保留到下回合使用）
+    /// 回合结束清理
     /// </summary>
     public void OnTurnEnd()
     {
-        _defenseValue = 0;
-        // 注意：_chargeBonus 在出招结算时使用，使用后清零
-    }
-    
-    /// <summary>
-    /// 使用蓄力加成后清零
-    /// </summary>
-    public void ConsumeChargeBonus()
-    {
+        // 护盾保留到下回合（不清零）
+        
+        // 清零当前攻击加成
         _chargeBonus = 0;
+        
+        // 激活待激活的蓄力
+        _chargeBonus = _pendingChargeBonus;
+        _pendingChargeBonus = 0;
     }
     
     /// <summary>
@@ -105,8 +130,9 @@ public class PlayerState
     {
         MaxHP = maxHP;
         CurrentHP = maxHP;
-        _defenseValue = 0;
+        _shield = 0;
         _chargeBonus = 0;
+        _pendingChargeBonus = 0;
     }
 }
 
