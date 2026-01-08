@@ -1,88 +1,158 @@
+using System;
 using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>
-/// 游戏管理器（临时测试版本）
-/// 后续会扩展为完整的游戏流程控制
-/// </summary>
-public class GameManager : MonoBehaviour
+namespace Core
 {
-    public static GameManager Instance { get; private set; }
-    
-    [Header("引用")]
-    [SerializeField] private BoardManager boardManager;
-    
-    [Header("调试")]
-    [SerializeField] private bool autoInitialize = true;
-    
-    private void Awake()
+    /// <summary>
+    /// 游戏流程管理器
+    /// 负责游戏大状态切换（Title/Battle/Result）
+    /// 使用CanvasGroup控制UI显示，而不是SetActive
+    /// </summary>
+    public class GameManager : MonoBehaviour
     {
-        // 简单单例
-        if (Instance != null && Instance != this)
+        public enum GameState { None, Title, Battle, Win, Lose }
+    
+        [Header("UI Layers (CanvasGroup)")]
+        [Tooltip("标题界面层（InGamePanel）")]
+        [SerializeField] private CanvasGroup titleLayer;
+        [Tooltip("战斗界面层（BattlePanel）")]
+        [SerializeField] private CanvasGroup battleLayer;
+        [Tooltip("结果界面层（ResultPanel，可选）")]
+        [SerializeField] private CanvasGroup resultLayer;
+    
+        [Header("Battle")]
+        [SerializeField] private BattleManager battleManager;
+    
+        // 状态
+        public GameState CurrentState { get; private set; } = GameState.None;
+    
+        // 事件
+        public event Action<GameState, GameState> OnStateChanged; // old, new
+    
+        public void Initialize()
         {
-            Destroy(gameObject);
-            return;
+            // 监听战斗结果
+            if (battleManager == null)
+            {
+#if UNITY_EDITOR
+                Debug.LogWarning("[GameManager] BattleManager 未在 Inspector 中赋值！");
+#endif
+            }
+            else
+            {
+                battleManager.OnBattleEnd += HandleBattleEnd;
+            }
+        
+            // 默认进入Title
+            // ChangeState(GameState.Title);
+            ChangeState(GameState.Battle);
         }
-        Instance = this;
-    }
     
-    private void Start()
-    {
-        if (autoInitialize && boardManager != null)
+        public void ChangeState(GameState newState)
         {
-            InitializeGame();
+            if (CurrentState == newState) return;
+        
+            var oldState = CurrentState;
+            CurrentState = newState;
+        
+            // 退出旧状态
+            ExitState(oldState);
+            // 进入新状态
+            EnterState(newState);
+        
+            OnStateChanged?.Invoke(oldState, newState);
         }
-    }
     
-    public void InitializeGame()
-    {
-        Debug.Log("=== 游戏初始化 ===");
-        
-        // 初始化棋盘
-        boardManager.Initialize();
-        
-        // 监听事件
-        boardManager.OnTilesMatched += HandleTilesMatched;
-        boardManager.OnMatchFailed += HandleMatchFailed;
-        boardManager.OnBoardCleared += HandleBoardCleared;
-        boardManager.OnNoValidMatches += HandleNoValidMatches;
-        
-        Debug.Log($"棋盘初始化完成，共 {boardManager.RemainingTiles} 个方块");
-    }
-    
-    private void HandleTilesMatched(Tile tileA, Tile tileB, System.Collections.Generic.List<Vector2Int> path)
-    {
-        Debug.Log($"<color=green>匹配成功!</color> {tileA.TileType.tileName} @ {tileA.Position} <-> {tileB.Position}");
-        Debug.Log($"剩余方块: {boardManager.RemainingTiles}");
-        
-        // TODO: 这里后续接入MoveRecorder记录出招
-    }
-    
-    private void HandleMatchFailed(Vector2Int posA, Vector2Int posB)
-    {
-        Debug.Log($"<color=red>匹配失败</color> {posA} <-> {posB}");
-    }
-    
-    private void HandleBoardCleared()
-    {
-        Debug.Log("<color=cyan>=== 棋盘清空 ===</color>");
-        // TODO: 后续接入胜负判定
-    }
-    
-    private void HandleNoValidMatches()
-    {
-        Debug.Log("<color=yellow>=== 警告：无可用匹配（死局）===</color>");
-        // TODO: 处理死局情况
-    }
-    
-    private void OnDestroy()
-    {
-        if (boardManager != null)
+        private void ExitState(GameState state)
         {
-            boardManager.OnTilesMatched -= HandleTilesMatched;
-            boardManager.OnMatchFailed -= HandleMatchFailed;
-            boardManager.OnBoardCleared -= HandleBoardCleared;
-            boardManager.OnNoValidMatches -= HandleNoValidMatches;
+            switch (state)
+            {
+                case GameState.Title:
+                    SetLayerActive(titleLayer, false);
+                    break;
+                case GameState.Battle:
+                    SetLayerActive(battleLayer, false);
+                    break;
+                case GameState.Win:
+                case GameState.Lose:
+                    SetLayerActive(resultLayer, false);
+                    break;
+            }
+        }
+    
+        private void EnterState(GameState state)
+        {
+            switch (state)
+            {
+                case GameState.Title:
+                    SetLayerActive(titleLayer, true);
+                    // 非战斗状态，激活遮罩阻止交互
+                    battleManager?.SetMasksActive(true);
+                    break;
+                case GameState.Battle:
+                    SetLayerActive(battleLayer, true);
+                    // 战斗状态，遮罩由 BattleManager 内部控制
+                    battleManager?.StartBattle();
+                    break;
+                case GameState.Win:
+                    SetLayerActive(resultLayer, true);
+                    // 非战斗状态，激活遮罩阻止交互
+                    battleManager?.SetMasksActive(true);
+                    Debug.Log("=== 胜利 ===");
+                    break;
+                case GameState.Lose:
+                    SetLayerActive(resultLayer, true);
+                    // 非战斗状态，激活遮罩阻止交互
+                    battleManager?.SetMasksActive(true);
+                    Debug.Log("=== 失败 ===");
+                    break;
+            }
+        }
+    
+        /// <summary>
+        /// 设置UI层的显示状态（使用CanvasGroup）
+        /// </summary>
+        private void SetLayerActive(CanvasGroup layer, bool active)
+        {
+            if (layer == null) return;
+            
+            //layer.alpha = active ? 1f : 0f;
+            layer.interactable = active;
+            layer.blocksRaycasts = active;
+        }
+    
+        private void HandleBattleEnd(bool isWin)
+        {
+            ChangeState(isWin ? GameState.Win : GameState.Lose);
+        }
+    
+        #region Public API
+    
+        /// <summary>
+        /// 开始游戏（从Title进入Battle）
+        /// </summary>
+        public void StartGame() => ChangeState(GameState.Battle);
+    
+        /// <summary>
+        /// 返回标题画面
+        /// </summary>
+        public void ReturnToTitle() => ChangeState(GameState.Title);
+    
+        /// <summary>
+        /// 重新开始战斗
+        /// </summary>
+        public void RestartBattle() => ChangeState(GameState.Battle);
+    
+        #endregion
+    
+        private void OnDestroy()
+        {
+            // 清理事件订阅
+            if (battleManager != null)
+            {
+                battleManager.OnBattleEnd -= HandleBattleEnd;
+            }
         }
     }
 }
-

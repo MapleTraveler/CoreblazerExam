@@ -1,16 +1,17 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// 方块视图组件
 /// 负责方块的显示、动画、点击交互
+/// 使用 EventSystem 接口，可被 Canvas 遮罩阻挡
 /// </summary>
-public class TileView : MonoBehaviour
+public class TileView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("组件引用")]
     [SerializeField] private SpriteRenderer backgroundRenderer;
     [SerializeField] private SpriteRenderer iconRenderer;
     [SerializeField] private GameObject selectionHighlight;
-    
     
     [Header("动画配置")]
     [SerializeField] private float selectScale = 1.1f;
@@ -122,21 +123,30 @@ public class TileView : MonoBehaviour
         onComplete?.Invoke();
     }
     
-    #region 鼠标交互
+    #region EventSystem 交互（可被 Canvas 遮罩阻挡）
     
-    private void OnMouseDown()
+    /// <summary>
+    /// 点击事件（IPointerClickHandler）
+    /// </summary>
+    public void OnPointerClick(PointerEventData eventData)
     {
         if (_isEmpty) return;
         _boardManager?.OnTileClicked(_tile.Position);
     }
     
-    private void OnMouseEnter()
+    /// <summary>
+    /// 鼠标进入事件（IPointerEnterHandler）
+    /// </summary>
+    public void OnPointerEnter(PointerEventData eventData)
     {
         if (_isEmpty || _isSelected) return;
         transform.localScale = _originalScale * hoverScale;
     }
     
-    private void OnMouseExit()
+    /// <summary>
+    /// 鼠标离开事件（IPointerExitHandler）
+    /// </summary>
+    public void OnPointerExit(PointerEventData eventData)
     {
         if (_isEmpty) return;
         transform.localScale = _isSelected ? _originalScale * selectScale : _originalScale;
@@ -151,4 +161,3 @@ public class TileView : MonoBehaviour
     
     #endregion
 }
-
