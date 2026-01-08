@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3424ad041a7ee84f80c0f173c3c4c9e, type: 3}
+  m_Name: Redeemer
+  m_EditorClassIdentifier: 
+  enemyName: "\u8D4E\u7F6A\u8005"
+  maxHP: 100
+  actionPattern:
+  - actionType: 0
+    value: 5
+    hitCount: 1
+    hitInterval: 0.2
+    intentIcon: {fileID: 4188394047240591378, guid: 7bf95b85ca7df8c4abf5041614743a61, type: 3}
+    intentDescription: 
+    animationName: B_Attack_1
+    applyBuffToSelf: 0
+    buffDuration: 0
+  - actionType: 1
+    value: 10
+    hitCount: 1
+    hitInterval: 0.2
+    intentIcon: {fileID: 2744726866661549071, guid: 0fd4f55788df6a94f9e6811c92bdced7, type: 3}
+    intentDescription: 
+    animationName: B_Attack_2
+    applyBuffToSelf: 0
+    buffDuration: 0
+  - actionType: 5
+    value: 3
+    hitCount: 10
+    hitInterval: 0.26
+    intentIcon: {fileID: 21300000, guid: e160360409873c04cab34ea9d96879e7, type: 3}
+    intentDescription: 
+    animationName: B_Skill_2_Loop
+    applyBuffToSelf: 0
+    buffDuration: 0
+  spinePrefab: {fileID: 9534497516882790, guid: 6fe20842df066554ebaa787944be4d8a, type: 3}
+  idleAnimName: B_Idle
+  startAnimName: B_Start
+  dieAnimName: B_Die
+  debugActions: 1

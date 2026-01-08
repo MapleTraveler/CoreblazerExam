@@ -19,5 +19,13 @@ MonoBehaviour:
   backgroundSprite: {fileID: 8765537419544521102, guid: ce96d0a30decb0e468a394e8bda1429f, type: 3}
   effectType: 1
   baseValue: 5
+  animationSequence:
+  - Skill1_1
+  - Skill1_2
+  - Skill1_3
+  damageEvent:
+    animationIndex: 2
+    normalizedTime: 0.5
+    enabled: 1
   matchSound: {fileID: 0}
   matchVFX: {fileID: 0}
