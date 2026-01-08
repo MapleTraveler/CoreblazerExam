@@ -18,7 +18,7 @@ MonoBehaviour:
   backgroundColor: {r: 1, g: 0.9221396, b: 0.11006278, a: 1}
   backgroundSprite: {fileID: 8765537419544521102, guid: ce96d0a30decb0e468a394e8bda1429f, type: 3}
   effectType: 2
-  baseValue: 150
+  baseValue: 50
   animationSequence:
   - Skill1_1
   - Skill1_2
